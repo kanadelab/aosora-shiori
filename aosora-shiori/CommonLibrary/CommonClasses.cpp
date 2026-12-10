@@ -149,7 +149,12 @@ namespace sakura {
 		auto saveObject = interpreter.StaticStore<SaveData>();
 
 		std::string fileBody;
-		File::ReadAllText(interpreter.GetFileName("savedata.asv"), fileBody);
+		{
+			std::ifstream loadStream(interpreter.GetFileName("savedata.asv"), std::ios_base::in);
+			if (loadStream) {
+				fileBody = std::string(std::istreambuf_iterator<char>(loadStream), std::istreambuf_iterator<char>());
+			}
+		}
 
 		//jsonをデシリアライズ
 		ScriptValueRef deserialized = ObjectSerializer::Deserialize(fileBody, interpreter);
@@ -172,7 +177,13 @@ namespace sakura {
 		json = ObjectSerializer::Serialize(saveObject);
 
 		//savedata.asv に保存
-		File::WriteAllText(interpreter.GetFileName("savedata.asv"), json);
+		{
+			std::ofstream saveStream(interpreter.GetFileName("savedata.asv"), std::ios_base::out);
+			if (!saveStream) {
+				return;
+			}
+			saveStream << json;
+		}
 	}
 
 
